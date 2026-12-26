@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ComponentResource;
 use App\Http\Requests\StoreComponentRequest;
 use App\Models\Component;
-use Illuminate\Http\Request;
 
 class ComponentController extends Controller
 {
@@ -40,9 +39,11 @@ class ComponentController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Component $component)
+    public function update(StoreComponentRequest $request, Component $component)
     {
-        //
+        $component->update($request->validated());
+
+        return new ComponentResource($component);
     }
 
     /**
@@ -50,6 +51,8 @@ class ComponentController extends Controller
      */
     public function destroy(Component $component)
     {
-        //
+        $component->delete();
+
+        return response()->noContent();
     }
 }
