@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\ComponentResource;
+use App\Http\Requests\StoreComponentRequest;
 use App\Models\Component;
 use Illuminate\Http\Request;
 
@@ -21,9 +22,11 @@ class ComponentController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreComponentRequest $request)
     {
-        //
+        $component = Component::create($request->validated());
+
+        return new ComponentResource($component);
     }
 
     /**
