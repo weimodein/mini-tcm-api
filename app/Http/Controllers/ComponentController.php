@@ -31,7 +31,7 @@ class ComponentController extends Controller
      */
     public function show(Component $component)
     {
-        //
+        return new ComponentResource($component->load('testCases'));
     }
 
     /**

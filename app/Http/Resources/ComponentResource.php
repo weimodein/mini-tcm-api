@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\TestCaseResource;
 
 class ComponentResource extends JsonResource
 {
@@ -22,6 +23,7 @@ class ComponentResource extends JsonResource
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'test_cases_count' => $this->whenCounted('testCases'),
+            'test_cases' => TestCaseResource::collection($this->whenLoaded('testCases'))
         ];
     }
 }
