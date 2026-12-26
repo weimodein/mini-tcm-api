@@ -17,8 +17,18 @@ class ComponentFactory extends Factory
      */
     public function definition(): array
     {
+        $component = fake()->unique()->randomElement([
+            ['name' => 'login', 'route' => '/login'],
+            ['name' => 'register', 'route' => '/register'],
+            ['name' => 'logout', 'route' => '/logout'],
+            ['name' => 'dashboard', 'route' => '/dashboard'],
+            ['name' => 'profile', 'route' => '/profile'],
+        ]);
+
         return [
-            //
+            'name' => $component['name'],
+            'route' => $component['route'],
+            'description' => fake()->paragraph(),
         ];
     }
 }

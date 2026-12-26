@@ -18,7 +18,10 @@ class TestCaseFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'title' => fake()->sentence(3),
+            'steps' => fake()->sentences(5),
+            'expected_result' => fake()->sentence(6),
+            'status' => fake()->randomElement(['draft', 'approved', 'rejected']),
         ];
     }
 }
