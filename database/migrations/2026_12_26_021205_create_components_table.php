@@ -13,6 +13,9 @@ return new class extends Migration
     {
         Schema::create('components', function (Blueprint $table) {
             $table->id();
+            $table->string('name');
+            $table->string('route');
+            $table->text('description');
             $table->timestamps();
         });
     }
