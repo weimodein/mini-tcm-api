@@ -1,6 +1,6 @@
 # Mini Test Case Manager: API
 
-A Laravel JSON API that stores components, their test cases and simulated test runs in PostgreSQL. The web app that uses it is [mini-tcm-web](https://github.com/<github-account>/mini-tcm-web).
+A Laravel JSON API that stores components, their test cases and simulated test runs in PostgreSQL. The web app that uses it is [mini-tcm-web](https://github.com/weimodein/mini-tcm-web).
 
 ## What you need
 
@@ -15,7 +15,7 @@ The project uses Laravel `^13.17` and Sanctum `^4.0`. Composer installs them for
 1. Get the code and install the packages:
 
    ```bash
-   git clone https://github.com/<github-account>/mini-tcm-api.git
+   git clone https://github.com/weimodein/mini-tcm-api.git
    cd mini-tcm-api
    composer install
    ```
