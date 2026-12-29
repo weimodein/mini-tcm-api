@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ComponentController;
 use App\Http\Controllers\TestCaseController;
+use App\Http\Controllers\TestRunController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -24,3 +25,7 @@ Route::apiResource('components', ComponentController::class);
 Route::apiResource('components.test-cases', TestCaseController::class)
     ->shallow()
     ->except(['show']);
+
+Route::apiResource('components.runs', TestRunController::class)
+    ->shallow()
+    ->only(['index', 'store', 'show']);
