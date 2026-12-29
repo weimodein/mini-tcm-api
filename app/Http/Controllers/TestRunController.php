@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Component;
 use App\Http\Resources\TestRunResource;
 use App\Models\TestRun;
+use App\Jobs\RunTestsJob;
 
 class TestRunController extends Controller
 {
@@ -18,6 +19,8 @@ class TestRunController extends Controller
     public function store(Component $component)
     {
         $testRun = $component->testRuns()->create();
+
+        RunTestsJob::dispatch($testRun);
 
         return new TestRunResource($testRun->refresh());
     }

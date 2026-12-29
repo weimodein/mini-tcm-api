@@ -16,6 +16,14 @@ class TestRun extends Model
         'finished_at',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'started_at' => 'datetime',
+            'finished_at' => 'datetime',
+        ];
+    }
+
     public function component(): BelongsTo
     {
         return $this->belongsTo(Component::class);
