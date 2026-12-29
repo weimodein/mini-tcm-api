@@ -13,7 +13,7 @@ class ComponentController extends Controller
      */
     public function index()
     {
-        $components = Component::withCount('testCases')->get();
+        $components = Component::withCount('testCases')->orderBy('id')->get();
 
         return ComponentResource::collection($components);
     }

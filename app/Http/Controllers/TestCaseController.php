@@ -24,7 +24,7 @@ class TestCaseController extends Controller
             $query->where('status', $status);
         }
 
-        return TestCaseResource::collection($query->get());
+        return TestCaseResource::collection($query->orderBy('id')->get());
     }
 
     /**
