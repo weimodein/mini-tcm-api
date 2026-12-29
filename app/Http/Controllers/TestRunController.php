@@ -13,7 +13,7 @@ class TestRunController extends Controller
     {
         $query = $component->testRuns();
 
-        return TestRunResource::collection($query->orderBy('id')->get());
+        return TestRunResource::collection($query->orderByDesc('id')->get());
     }
 
     public function store(Component $component)
