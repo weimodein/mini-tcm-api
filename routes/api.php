@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ComponentController;
+use App\Http\Controllers\StatsController;
 use App\Http\Controllers\TestCaseController;
 use App\Http\Controllers\TestRunController;
 use Illuminate\Http\Request;
@@ -19,6 +20,8 @@ Route::get('/user', function (Request $request) {
 // Route::put('/components/{$id}', [ComponentController::class, 'update']);
 
 // Route::delete('/components/{$id}', [ComponentController::class, 'destroy']);
+
+Route::get('/stats', StatsController::class);
 
 Route::apiResource('components', ComponentController::class);
 

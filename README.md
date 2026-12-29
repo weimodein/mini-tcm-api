@@ -68,6 +68,7 @@ All paths start with `/api`. Responses put their data under `data`. Invalid inpu
 
 | Method | Path | What it does |
 |---|---|---|
+| GET | `/stats` | Totals for the Dashboard: components, test cases per status, finished runs per result |
 | GET | `/components` | List components with test case counts |
 | POST | `/components` | Create a component |
 | GET | `/components/{id}` | One component with its test cases |
