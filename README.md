@@ -1,58 +1,94 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mini Test Case Manager: API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel JSON API that stores components, their test cases and simulated test runs in PostgreSQL. The web app that uses it is [mini-tcm-web](https://github.com/<github-account>/mini-tcm-web).
 
-## About Laravel
+## What you need
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.4.1 or newer, with the `pdo_pgsql` extension (`composer.json` says `^8.3`, but the packages in `composer.lock` need 8.4.1)
+- Composer
+- PostgreSQL (tested with version 18)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+The project uses Laravel `^13.17` and Sanctum `^4.0`. Composer installs them for you.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Setup
 
-## Learning Laravel
+1. Get the code and install the packages:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+   ```bash
+   git clone https://github.com/<github-account>/mini-tcm-api.git
+   cd mini-tcm-api
+   composer install
+   ```
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. Create the database user and database. Open `psql` as the `postgres` user (or use pgAdmin's Query Tool) and run:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+   ```sql
+   CREATE USER app WITH PASSWORD 'your-password';
+   CREATE DATABASE mini_tcm OWNER app;
+   ```
 
-## Agentic Development
+   Run the two commands one at a time. In pgAdmin, running both together can fail.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+3. Create your settings file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Open `.env` and set `DB_PASSWORD` to the password from step 2.
+
+5. Create the app key, then the tables and sample data:
+
+   ```bash
+   php artisan key:generate
+   php artisan migrate --seed
+   ```
+
+## Run it
+
+Use two terminals, and keep both open.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+```bash
+php artisan queue:work
+```
 
-## Contributing
+The first one runs the API at `http://localhost:8000`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The second one processes the test runs in the background. Starting a run only adds a job to a queue, and `queue:work` is what does the job. Restart it after you change a job or a model.
 
-## Code of Conduct
+The API only accepts browser requests from `http://localhost:3000` (see `config/cors.php`).
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Endpoints
 
-## Security Vulnerabilities
+All paths start with `/api`. Responses put their data under `data`. Invalid input returns status 422 with error messages.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/components` | List components with test case counts |
+| POST | `/components` | Create a component |
+| GET | `/components/{id}` | One component with its test cases |
+| PUT | `/components/{id}` | Update a component |
+| DELETE | `/components/{id}` | Delete a component, its test cases and its runs |
+| GET | `/components/{id}/test-cases` | List test cases (add `?status=draft`, `approved` or `rejected` to filter) |
+| POST | `/components/{id}/test-cases` | Create a test case |
+| PATCH | `/test-cases/{id}` | Update a test case |
+| DELETE | `/test-cases/{id}` | Delete a test case |
+| GET | `/components/{id}/runs` | List a component's test runs, newest first |
+| POST | `/components/{id}/runs` | Start a test run |
+| GET | `/runs/{id}` | Status and results of one run |
 
-## License
+## Test run results are random
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+No real tests are run. The job takes each **approved** test case, waits about 1 second, and passes it with a 90% chance. The same component can pass one time and fail the next. That is on purpose.
+
+## Common problems
+
+**"could not find driver"**
+PHP can't talk to PostgreSQL. Run `php --ini` to find your `php.ini` file, remove the `;` in front of `extension=pdo_pgsql`, save, and restart `php artisan serve`.
+
+**A run stays on "queued"**
+The queue worker is not running. Start `php artisan queue:work`.
